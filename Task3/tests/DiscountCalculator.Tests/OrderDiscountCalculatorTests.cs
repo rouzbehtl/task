@@ -4,6 +4,7 @@ namespace DiscountCalculator.Tests;
 
 public sealed class OrderDiscountCalculatorTests
 {
+    // سناریوهای معتبر: محاسبه عادی، تخفیف صفر و صددرصدی و مبلغ اولیه صفر.
     [Theory]
     [InlineData(200, 10, 20, 180)]
     [InlineData(99.99, 15, 15, 84.99)]
@@ -22,6 +23,7 @@ public sealed class OrderDiscountCalculatorTests
         Assert.Equal(expectedFinalAmount, result.FinalAmount);
     }
 
+    // بررسی گرد کردن مبلغ تخفیف تا دو رقم اعشار با روش AwayFromZero.
     [Theory]
     [InlineData(0.05, 10, 0.01)]
     [InlineData(0.15, 10, 0.02)]
@@ -36,6 +38,7 @@ public sealed class OrderDiscountCalculatorTests
         Assert.Equal(expectedDiscount, result.DiscountAmount);
     }
 
+    // مبلغ اولیه منفی باید با ذکر نام پارامتر نامعتبر رد شود.
     [Fact]
     public void Calculate_WithNegativeSubtotal_ThrowsArgumentOutOfRangeException()
     {
@@ -45,6 +48,7 @@ public sealed class OrderDiscountCalculatorTests
         Assert.Equal("subtotal", exception.ParamName);
     }
 
+    // درصد کمتر از صفر یا بیشتر از صد مجاز نیست.
     [Theory]
     [InlineData(-0.01)]
     [InlineData(100.01)]
@@ -57,6 +61,8 @@ public sealed class OrderDiscountCalculatorTests
         Assert.Equal("percentage", exception.ParamName);
     }
 
+    // حالت مرزی: تخفیف صددرصدی برای بزرگ‌ترین مقدار decimal نباید
+    // به دلیل یک ضرب میانی غیرضروری دچار سرریز شود.
     [Fact]
     public void Calculate_WithMaximumSubtotalAndFullDiscount_DoesNotOverflowIntermediateMultiplication()
     {
