@@ -21,10 +21,10 @@ These rules are deliberately explicit so that different agents implement and rev
 | Agent | Responsibility | Input | Expected output |
 |---|---|---|---|
 | Agent 1 — Design (ChatGPT) | Define scope, business rules, API contract, edge cases | Task statement and repository context | This document and acceptance criteria |
-| Agent 2 — Implementation (Grok) | Implement the calculator and focused unit tests | This document, especially sections 1 and 3 | C# implementation, tests, and a short explanation of assumptions |
-| Agent 3 — Review (to be run after implementation) | Independently review implementation and tests | The code produced by Agent 2 and this contract | Findings ranked by severity, missing tests, and suggested corrections |
+| Agent 2 — Implementation (ChatGPT, at the user's request) | Implement the calculator and focused unit tests | This document, especially sections 1 and 3 | C# implementation, tests, and implementation notes |
+| Agent 3 — Independent Review (Grok, next) | Independently review implementation and tests | The committed Task3 source/tests and this contract | Findings ranked by severity, missing tests, and suggested corrections |
 
-**Workflow:** Agent 1 defines the contract first. Agent 2 implements against that contract. Agent 3 reviews the actual diff against the contract. The human developer makes the final decision and validates the result; no agent output is merged automatically.
+**Workflow update:** The user asked ChatGPT to perform the implementation instead of Grok. Grok's role is now the independent reviewer. The human developer makes the final decision and validates the result; no agent output is merged automatically.
 
 ## 3. Acceptance criteria
 
@@ -42,7 +42,7 @@ These rules are deliberately explicit so that different agents implement and rev
 
 > Act as a senior .NET engineer. Define a small, testable C# feature for calculating a percentage discount on an order. Keep the scope limited to a domain/service method; do not add an API, database, or external dependencies. Make the business rules explicit, use decimal for money, specify validation and rounding behavior, list edge cases, and produce acceptance criteria that another coding agent can implement without guessing. Clearly label assumptions.
 
-## 5. Prompt prepared for Agent 2 — Grok implementation
+## 5. Original prompt prepared for Agent 2 — Grok implementation (not used)
 
 > You are the implementation agent in a multi-agent .NET task. Work only on the percentage-discount calculator described in the attached project contract below. Implement a small, maintainable C# solution and focused unit tests.
 >
@@ -65,9 +65,11 @@ These rules are deliberately explicit so that different agents implement and rev
 >
 > Do not modify files outside a dedicated Task3 folder unless the repository conventions make that impossible; explain any exception.
 
-## 6. Prompt prepared for Agent 3 — Independent review
+## 6. Prompt for Agent 3 — Grok independent review
 
 > Act as an independent senior .NET code reviewer. Review the Task 3 discount calculator implementation and its tests against the contract in this document. Do not rewrite the code immediately. First report findings with severity (Critical/High/Medium/Low), exact file/line, impact, and a concrete recommendation. Check decimal correctness, rounding, validation, boundary conditions, test quality, unnecessary complexity, and whether the implementation changed the agreed contract. Identify missing tests. Distinguish confirmed defects from suggestions. Do not claim tests were run unless you actually ran them.
+>
+> Review only the files under `Task3/src` and `Task3/tests`, plus this contract. Do not edit files, commit, push, or merge. Return findings and evidence only.
 
 ## 7. Human validation checklist
 
@@ -83,8 +85,8 @@ These rules are deliberately explicit so that different agents implement and rev
 - [x] Feature selected and scope constrained.
 - [x] Design contract and acceptance criteria prepared.
 - [x] Agent roles and hand-off prompts prepared.
-- [ ] Grok implementation pending.
-- [ ] Independent review pending.
+- [x] Initial C# implementation and xUnit test project added by ChatGPT.
+- [ ] Grok independent review pending.
 - [ ] Human execution and validation pending.
 
-**Important:** This branch currently contains the design and hand-off only. No implementation or test execution is claimed yet.
+**Validation note:** The source and test files have been committed to this branch. The .NET test command has not been executed in this environment, so no passing build or test result is claimed. See `Task3/README.md` for the command to run locally.
