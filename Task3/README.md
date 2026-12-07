@@ -1,31 +1,57 @@
-# Task 3 — Discount Calculator
+# تسک ۳ — محاسبه‌گر تخفیف سفارش
 
-This implementation is intentionally isolated from the existing application projects.
+این قابلیت به‌صورت مستقل و بدون وابستگی به پروژه‌های اجرایی دیگر مخزن پیاده‌سازی شده است.
 
-## Projects
+## ساختار پروژه
 
-- `src/DiscountCalculator`: .NET 8 class library containing the discount calculation.
-- `tests/DiscountCalculator.Tests`: xUnit tests for the agreed contract.
+- `src/DiscountCalculator`: کتابخانه کلاس .NET 8 برای محاسبه تخفیف.
+- `tests/DiscountCalculator.Tests`: تست‌های واحد با xUnit برای بررسی قرارداد محاسبه.
 
-## Run tests
+## قرارداد محاسبه
 
-From the repository root:
+- مبلغ اولیه سفارش (`subtotal`) باید صفر یا بیشتر باشد.
+- درصد تخفیف (`percentage`) باید در بازه بسته صفر تا صد باشد.
+- مبلغ تخفیف با نوع `decimal` محاسبه و تا دو رقم اعشار با روش `MidpointRounding.AwayFromZero` گرد می‌شود.
+- ورودی نامعتبر با `ArgumentOutOfRangeException` رد می‌شود.
+- مبلغ نهایی برابر مبلغ اولیه منهای تخفیفِ گرد‌شده است.
+
+## روند اجرای محاسبه
+
+```mermaid
+flowchart TD
+    A["شروع: subtotal و percentage"] --> B{"subtotal >= 0 ؟"}
+    B -- "خیر" --> X["پرتاب ArgumentOutOfRangeException"]
+    B -- "بله" --> C{"درصد بین 0 و 100 است؟"}
+    C -- "خیر" --> Y["پرتاب ArgumentOutOfRangeException"]
+    C -- "بله" --> D["تبدیل درصد به ضریب: percentage / 100"]
+    D --> E["محاسبه مبلغ تخفیف"]
+    E --> F["گرد کردن تا 2 رقم اعشار با AwayFromZero"]
+    F --> G["محاسبه مبلغ نهایی: subtotal - discount"]
+    G --> H["بازگرداندن DiscountResult"]
+```
+
+### توضیح دیاگرام
+
+1. ابتدا مبلغ سفارش کنترل می‌شود تا منفی نباشد.
+2. سپس درصد تخفیف اعتبارسنجی می‌شود تا خارج از بازه صفر تا صد نباشد.
+3. درصد به ضریب تبدیل می‌شود و در مبلغ اولیه ضرب می‌شود.
+4. مبلغ تخفیف تا دو رقم اعشار با روش گرد کردن دورشونده از صفر گرد می‌شود.
+5. در پایان، تخفیف از مبلغ اولیه کم شده و هر دو مقدار در قالب `DiscountResult` برگردانده می‌شوند.
+
+## نکته پیاده‌سازی
+
+در محاسبه، ابتدا `percentage / 100m` و سپس ضرب در `subtotal` انجام می‌شود. این ترتیب از نظر ریاضی معادل فرمول `subtotal * percentage / 100` است و از بزرگ شدن غیرضروری مقدار میانی در مبالغ بسیار بزرگ جلوگیری می‌کند؛ با این حال به‌معنای حذف تمام احتمال‌های سرریز برای همه ورودی‌های ممکن نیست.
+
+## اجرای تست‌ها
+
+از ریشه مخزن اجرا کنید:
 
 ```bash
 dotnet test Task3/tests/DiscountCalculator.Tests/DiscountCalculator.Tests.csproj
 ```
 
-## Contract
+تست‌ها سناریوهای محاسبه عادی، تخفیف صفر و صددرصدی، مبلغ اولیه صفر، ورودی‌های نامعتبر، گرد کردن و یک حالت مرزی نزدیک به بیشینه `decimal` را پوشش می‌دهند.
 
-- Subtotal must be greater than or equal to zero.
-- Percentage must be in the inclusive range 0–100.
-- Discount is rounded to two decimal places using `MidpointRounding.AwayFromZero`.
-- Invalid arguments throw `ArgumentOutOfRangeException`.
+## وضعیت اعتبارسنجی
 
-## Implementation note
-
-The calculation evaluates `percentage / 100m` before multiplying by subtotal. This is algebraically equivalent to subtotal × percentage / 100 and avoids an unnecessarily large intermediate multiplication for large valid subtotals.
-
-## Validation status
-
-The source and test files have been added, but the test command has **not** been executed in this environment. Run the command above and record its actual output before treating the implementation as validated.
+کد و تست‌ها در مخزن ثبت شده‌اند، اما اجرای واقعی دستور تست در محیط پیاده‌سازی انجام نشده است. پس از اجرای محلی، خروجی واقعی دستور را ثبت کنید؛ تا آن زمان نباید موفقیت تست‌ها را قطعی اعلام کرد.
